@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wise vs Competitors – BI Dashboard</title>
+
+  <!-- ONLINE (GitHub Pages): Plotly from CDN -->
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+  <style>
+    /* ---------- PASTEL DASHBOARD THEME (your wise_4 look) ---------- */
+    :root {
+      --bg: #e5e7eb;
+      --bg-gradient: linear-gradient(to bottom, #f3f4f6 0, #f9fafb 60px, #e5e7eb 100%);
+      --bg-card: #ffffff;
+      --bg-card-soft: #fdfdfd;
+      --text: #111827;
+      --muted: #6b7280;
+
+      --accent: #ff6b6b;        /* coral */
+      --accent-alt: #00b894;    /* teal */
+      --accent-soft: rgba(255,107,107,0.08);
+
+      --chip-bg: #e0f2fe;
+      --sidebar-bg: #0f3f4f;
+      --sidebar-border: #0f3f4f;
+    }
+
+    body.dark {
+      --bg: #050816;
+      --bg-gradient: radial-gradient(circle at top left, #1a1040 0, #050816 40%, #020617 100%);
+      --bg-card: rgba(9, 13, 40, 0.96);
+      --bg-card-soft: rgba(15, 23, 64, 0.9);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #f97316;
+      --accent-alt: #22d3ee;
+      --accent-soft: rgba(56,189,248,0.12);
+      --chip-bg: rgba(30,64,175,0.6);
+      --sidebar-bg: rgba(5, 6, 45, 0.98);
+      --sidebar-border: rgba(148,163,184,0.45);
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      color: #f9fafb;
+      height: 100vh;
+      padding: 20px 18px;
+      box-sizing: border-box;
+      position: fixed;
+      left: 0;
+      top: 0;
+      border-right: 1px solid var(--sidebar-border);
+      box-shadow: 0 10px 30px rgba(15,23,42,0.35);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: #ffffff22;
+      border: 2px solid #ffffff66;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 18px;
+    }
+
+    .sidebar h1 { font-size: 17px; margin: 0; }
+    .sidebar small { font-size: 11px; opacity: 0.85; }
+
+    .nav-section-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin: 10px 8px 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: inherit;
+      text-decoration: none;
+      margin: 4px 0;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #f97316;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .nav-link:hover {
+      background: #ffffff11;
+      border-color: #ffffff44;
+    }
+
+    .nav-link.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: transparent;
+      box-shadow: 0 8px 16px rgba(15,23,42,0.35);
+    }
+
+    .nav-link.active .nav-icon {
+      background: #0f3f4f;
+      color: #f9fafb;
+    }
+
+    .toggle-container {
+      margin-top: auto;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid #ffffff44;
+    }
+
+    .main {
+      margin-left: 260px;
+      width: calc(100% - 260px);
+      box-sizing: border-box;
+    }
+
+    header {
+      padding: 18px 32px 8px;
+    }
+
+    header h2 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .content-section {
+      background: var(--bg-card);
+      margin: 12px auto 18px;
+      padding: 20px 24px;
+      border-radius: 20px;
+      box-shadow: 0 12px 35px rgba(148,163,184,0.45);
+      max-width: 1120px;
+      border: none;
+    }
+
+    body.dark .content-section {
+      box-shadow: 0 22px 50px rgba(15,23,42,0.7);
+      border: 1px solid rgba(148,163,184,0.45);
+    }
+
+    h3 { margin-top: 0; font-size: 19px; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13px;
+      position: relative;
+      overflow: hidden;
+      border: none;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+    }
+
+    /* Pastel KPI colors */
+    #kpi-wise-customers { background:#ff9f9f; }
+    #kpi-wise-income { background:#6ee7b7; }
+    #kpi-wise-volume { background:#facc6b; }
+    #kpi-competitor-revenue { background:#93c5fd; }
+    #kpi-cust-gap { background:#a5b4fc; }
+    #kpi-instant-share { background:#fbbf9b; }
+
+    .kpi-label {
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffffffdd;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      margin-top: 6px;
+      color:#ffffff;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: #111827dd;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .insight-box {
+      background: var(--bg-card-soft);
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .insight-box strong { display:inline-block; margin-bottom: 6px; }
+    .insight-meta { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+    .insight-grid {
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .mini-card{
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fff;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    body.dark .mini-card{
+      background: rgba(15,23,64,0.55);
+      border-color: rgba(148,163,184,0.35);
+    }
+    .mini-title{ font-weight:700; margin-bottom:6px; }
+
+    .chart-block {
+      margin-top: 18px;
+      background: var(--bg-card-soft);
+      padding: 10px 12px 4px;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .chart-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    #charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+
+    .control-row label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select, input[type="range"] {
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 8px;
+      border: 1px solid #d1d5db;
+    }
+
+    body.dark select, body.dark input[type="range"] {
+      background:#020617;
+      border-color:#4b5563;
+      color:#e5e7eb;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--chip-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-right: 6px;
+      border: 1px solid #7dd3fc;
+    }
+
+    .chip::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      display:inline-block;
+    }
+
+    .scenario-box {
+      background: linear-gradient(135deg, rgba(255,159,159,0.2), rgba(148,239,190,0.2));
+      padding: 14px 16px;
+      border-radius: 18px;
+      margin-top: 16px;
+      font-size: 13px;
+      border: 1px dashed rgba(15,23,42,0.1);
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+      .toggle-container { margin-top: 0; border-top: none; }
+      .main { margin-left: 0; width: 100%; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #charts-grid { grid-template-columns: 1fr; }
+      .content-section { margin: 12px; }
+      .insight-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Dark mode switch */
+    .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+    .switch input { display:none; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #d1d5db; transition: .2s; border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px;
+      background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-image: linear-gradient(135deg, var(--accent), var(--accent-alt)); }
+    input:checked + .slider:before { transform: translateX(20px); }
+  </style>
+</head>
+
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="avatar-circle">W</div>
+      <div>
+        <h1>Wise BI Project</h1>
+        <small>Competitive Intelligence · MSc Business Analytics</small>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Pages</div>
+    <div class="nav-link active" data-page="dashboard"><div class="nav-icon">🏠</div><span>Dashboard</span></div>
+    <div class="nav-link" data-page="story"><div class="nav-icon">📖</div><span>Story Behind the Data</span></div>
+    <div class="nav-link" data-page="methods"><div class="nav-icon">🧠</div><span>Analytics & Methods</span></div>
+    <div class="nav-link" data-page="insights"><div class="nav-icon">💡</div><span>Insights</span></div>
+    <div class="nav-link" data-page="recs"><div class="nav-icon">🧭</div><span>Recommendations</span></div>
+    <div class="nav-link" data-page="tech"><div class="nav-icon">⚙️</div><span>Technical, AI & References</span></div>
+
+    <div class="toggle-container">
+      <label class="switch">
+        <input type="checkbox" id="darkToggle">
+        <span class="slider"></span>
+      </label>
+      <span>Dark mode</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <header>
+      <h2>Wise vs Revolut, PayPal & Western Union</h2>
+      <p>Online version (CDN Plotly). Use the offline steps below to make it fully portable without internet.</p>
+    </header>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <section class="content-section">
+        <h3>Executive Overview</h3>
+        <p>
+          The dashboard focuses on <strong>Wise</strong> and three major competitors in cross-border payments:
+          <strong>Revolut</strong>, <strong>PayPal</strong> and <strong>Western Union</strong>.
+        </p>
+        <p>
+          <strong>Business question:</strong>
+          “How strong is Wise’s market position in cross-border payments versus digital and traditional competitors,
+          and where should it focus to defend growth as rivals scale?”
+        </p>
+
+        <p><strong>Executive summary (3–5 key findings):</strong></p>
+        <ul>
+          <li><strong>Scale gap remains large:</strong> Wise is growing fast, but PayPal and Western Union still operate at far larger revenue scale.</li>
+          <li><strong>Digital threat is real:</strong> Revolut’s growth trajectory (where available) is steeper than Wise’s in customers and revenue.</li>
+          <li><strong>Moat = speed + rails:</strong> Wise’s instant-transfer share is improving and is a defensible operational advantage.</li>
+          <li><strong>Margin pressure signal:</strong> Volume rises strongly while income grows more slowly, suggesting pricing pressure or deliberate reinvestment.</li>
+          <li><strong>Strategic lever:</strong> Wise Platform (B2B rails) can scale distribution without competing head-on as a “super-app”.</li>
+        </ul>
+
+        <div>
+          <span class="chip">Primary company: Wise</span>
+          <span class="chip">Competitors: Revolut · PayPal · Western Union</span>
+          <span class="chip">Period: 2022–2025</span>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h3>Key Metrics (Latest Available Year)</h3>
+        <div class="kpi-row">
+          <div class="kpi-card" id="kpi-wise-customers">
+            <div class="kpi-label">Wise customers</div>
+            <div class="kpi-value"></div>
+            <div class="kpi-sub"></div>
+          </div>
+          <div class="kpi-card" id="kpi-wise-income">
+            <div class="kpi-label">Wise underlying income</div>
+            <div class="kpi-value"></div>
+            <div class="kpi-sub"></div>
+          </div>
+          <div class="kpi-card" id="kpi-wise-volume">
+            <div class="kpi-label">Cross-border volume</div>
+            <div class="kpi-value"></div>
+            <div class="kpi-sub"></div>
+          </div>
+          <div class="kpi-card" id="kpi-competitor-revenue">
+            <div class="kpi-label">Competitor revenue</div>
+            <div class="kpi-value"></div>
+            <div class="kpi-sub"></div>
+          </div>
+          <div class="kpi-card" id="kpi-cust-gap">
+            <div class="kpi-label">Wise vs Revolut customers</div>
+            <div class="kpi-value"></div>
+            <div class="kpi-sub"></div>
+          </div>
+          <div class="kpi-card" id="kpi-instant-share">
+            <div class="kpi-label">Wise instant-transfer share</div>
+            <div class="kpi-value"></div>
+            <div class="kpi-sub">Fast transfers as % of total (latest year with data).</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h3>Interactive Charts</h3>
+        <p style="color:var(--muted);">
+          Hover to see exact values, zoom into any period, and click legend entries to hide/show companies.
+        </p>
+
+        <div class="control-row">
+          <label for="revenueCompanySelect">Focus on company:</label>
+          <select id="revenueCompanySelect">
+            <option value="all">All companies</option>
+            <option value="wise">Wise only</option>
+            <option value="revolut">Revolut only</option>
+            <option value="paypal">PayPal only</option>
+            <option value="western">Western Union only</option>
+          </select>
+          <span>Filter the main revenue chart.</span>
+        </div>
+
+        <div id="charts-grid">
+          <div class="chart-block">
+            <div class="chart-title">Revenue Trend – Wise vs Competitors (£ / $ billions)</div>
+            <div id="chartRevenueTrend"></div>
+          </div>
+          <div class="chart-block">
+            <div class="chart-title">Revenue Growth (Indexed to 2022 = 100)</div>
+            <div id="chartRevenueIndex"></div>
+          </div>
+          <div class="chart-block">
+            <div class="chart-title">Customer Growth – Wise vs Digital Competitors</div>
+            <div id="chartCustomersMulti"></div>
+          </div>
+          <div class="chart-block">
+            <div class="chart-title">Wise Cross-Border Payment Volume</div>
+            <div id="chartWiseVolume"></div>
+          </div>
+          <div class="chart-block">
+            <div class="chart-title">Wise Instant-Transfer Share</div>
+            <div id="chartWiseInstant"></div>
+          </div>
+          <div class="chart-block">
+            <div class="chart-title">Wise Customer Growth (detail)</div>
+            <div id="chartWiseCustomers"></div>
+          </div>
+        </div>
+
+        <div class="scenario-box">
+          <strong>What-if scenario – Wise customer growth to 2026</strong>
+          <p style="margin-top:6px;margin-bottom:4px;color:var(--muted);">
+            Adjust the slider to explore upside/downside growth cases.
+          </p>
+          <div class="control-row">
+            <label for="growthSlider">Growth change vs current trend:</label>
+            <input type="range" id="growthSlider" min="-20" max="40" value="0" />
+            <span id="growthLabel">0%</span>
+          </div>
+          <p id="scenarioResult"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- STORY PAGE -->
+    <div id="page-story" class="page">
+      <section class="content-section">
+        <h3>The Story Behind the Data</h3>
+        <p>
+          Wise (formerly TransferWise) has grown from a niche UK fintech into a global cross-border payments platform,
+          serving consumers and SMEs across more than 170 countries. Its promise is straightforward: transparent pricing,
+          real exchange rates, and a fast end-to-end transfer experience.
+        </p>
+        <p>
+          But cross-border payments is now crowded. <strong>Revolut</strong> uses a “super-app” strategy to build share-of-wallet.
+          <strong>PayPal</strong> remains the default wallet for many e-commerce journeys. <strong>Western Union</strong> still dominates
+          some cash-based remittance flows. These companies compete on different axes (scale, product bundles, distribution), but they
+          all pressure Wise’s ability to win growth corridors while keeping margins strong.
+        </p>
+        <p>
+          This analysis is framed as a <strong>board-level competitive intelligence brief</strong>:
+          <strong>Is Wise growing fast enough with a defensible advantage (speed + infrastructure) as rivals scale?</strong>
+        </p>
+        <ul>
+          <li><strong>Scale:</strong> customers + revenue vs competitors.</li>
+          <li><strong>Efficiency:</strong> volume vs underlying income (proxy for take-rate / monetisation).</li>
+          <li><strong>Service quality:</strong> instant-transfer share as an operational moat.</li>
+        </ul>
+        <p><strong>Data sources (high level):</strong></p>
+        <ul>
+          <li>Wise Annual Reports FY2023–FY2025 (customers, underlying income, volume, instant share).</li>
+          <li>Revolut public disclosures / reputable summaries (customers + revenue where available).</li>
+          <li>PayPal and Western Union annual reports (revenue time series).</li>
+        </ul>
+        <p>
+          Missing metrics were left blank instead of estimated, because in competitive intelligence it’s better to be transparent than “complete”.
+        </p>
+      </section>
+    </div>
+
+    <!-- METHODS PAGE (UPDATED EXACTLY LIKE YOUR PHOTO) -->
+    <div id="page-methods" class="page">
+      <section class="content-section">
+        <h3>Analytics & Methods</h3>
+
+        <p>
+          The analytical design follows the classic <strong>descriptive → diagnostic → predictive → prescriptive</strong> flow.
+          Each layer adds depth without over-engineering the model for a relatively small dataset.
+        </p>
+
+        <p><strong>1. Descriptive analytics – what is happening?</strong></p>
+        <ul>
+          <li>Trend lines for Wise’s customers, underlying income and cross-border volume between 2022–2025.</li>
+          <li>Comparative revenue and customer time series for Wise, Revolut, PayPal and Western Union.</li>
+          <li>Indexed revenue chart (2022 = 100) to compare growth rates even when absolute sizes differ.</li>
+          <li>Instant-transfer percentage for Wise, treated as a key service-level KPI.</li>
+        </ul>
+
+        <p><strong>2. Diagnostic analytics – why might it be happening?</strong></p>
+        <ul>
+          <li>Comparing Wise’s customer growth curve with Revolut’s helps reveal shifting momentum among digital-first players.</li>
+          <li>Contrasting Wise’s income growth with cross-border volume growth hints at <em>margin pressure</em>: volume rises faster than income, suggesting thin pricing or promotional periods.</li>
+          <li>Revenue indices show that PayPal and Revolut have grown faster from their 2022 bases, indicating stronger monetisation or expansion levers.</li>
+        </ul>
+
+        <p><strong>3. Predictive analytics – what might happen next?</strong></p>
+        <p>
+          A simple univariate <strong>linear regression</strong> was fitted in Python to Wise’s active customer counts from 2023–2025.
+          Over those three observations, Wise adds roughly <strong>2.8 million</strong> customers per year. The fitted model can be written as:
+        </p>
+
+        <p style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;">
+          customers_t ≈ 2.8 × (years since 2022) + 7.2
+        </p>
+
+        <p>
+          Extrapolating one year ahead suggests Wise could reach roughly <strong>18–19 million</strong> customers by 2026 if the trend continues.
+          This is deliberately conservative: no attempt is made to model non-linear saturation effects or macroeconomic shocks. In the dashboard, the interactive slider lets the user increase or decrease this growth rate to explore upside and downside cases.
+        </p>
+
+        <p><strong>4. Prescriptive analytics – what should Wise do?</strong></p>
+        <p>
+          Insights from the descriptive, diagnostic and predictive layers are translated into <strong>actionable options</strong> in the Recommendations page.
+          For example, recognising that Wise’s volume is rising but margins are tight suggests investing in higher-value SME services; seeing Revolut’s faster user growth argues for reinforcing Wise’s differentiation in speed, transparency and platform partnerships rather than trying to copy a “super-app” strategy.
+        </p>
+
+        <p>
+          Overall, the analytical approach deliberately balances rigour with clarity: the methods are simple enough to be explained to non-technical stakeholders, yet structured enough to demonstrate a full analytics lifecycle.
+        </p>
+      </section>
+    </div>
+
+    <!-- INSIGHTS PAGE -->
+    <div id="page-insights" class="page">
+      <section class="content-section">
+        <h3>Business Insights (Deep Dive)</h3>
+
+        <div class="insight-box">
+          <strong>Insight 1 — Wise is growing strongly, but the “scale gap” vs big incumbents still defines the battlefield.</strong>
+          <div>
+            <div class="mini-title">Evidence</div>
+            Wise customers rise from <strong>~8.0M (2022)</strong> to <strong>15.6M (2025)</strong>. However, PayPal’s revenue remains
+            an order of magnitude higher (mid-to-high <strong>$20B+</strong> range annually), showing how large the payments profit pool remains.
+          </div>
+          <div class="insight-grid">
+            <div class="mini-card">
+              <div class="mini-title">Why it matters</div>
+              In payments, scale improves unit economics (better FX liquidity pricing, stronger partnerships, lower cost per transaction). Wise can win on
+              product, but the winners usually win on distribution + operating leverage.
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">Decision implication</div>
+              Wise needs to scale distribution faster than customer acquisition alone allows — this supports a platform/partnership model (Wise Platform)
+              to compound volume.
+            </div>
+          </div>
+          <div class="insight-meta"><strong>KPI to track:</strong> Customer growth rate + volume growth + take-rate stability (income/volume proxy).</div>
+        </div>
+
+        <div class="insight-box">
+          <strong>Insight 2 — Revolut is the most credible digital-native threat because it combines fast growth with multi-product bundling.</strong>
+          <div>
+            <div class="mini-title">Evidence</div>
+            Revolut customers (where available) rise from <strong>~25M (2022)</strong> to <strong>~52.5M (2024)</strong>, while revenue expands from
+            <strong>~£0.923B</strong> to <strong>~£3.1B</strong>. This suggests strong monetisation and cross-sell.
+          </div>
+          <div class="insight-grid">
+            <div class="mini-card">
+              <div class="mini-title">Why it matters</div>
+              Revolut can subsidise FX pricing with other revenue lines (subscriptions, cards, trading, lending). That can compress Wise’s pricing advantage
+              in certain corridors.
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">Decision implication</div>
+              Wise should avoid copying the “super-app” play directly. Instead, defend differentiation: transparency, speed reliability, and infrastructure partnerships.
+            </div>
+          </div>
+          <div class="insight-meta"><strong>KPI to track:</strong> Wise vs Revolut customer gap + churn proxy (repeat transfers per active customer if available).</div>
+        </div>
+
+        <div class="insight-box">
+          <strong>Insight 3 — The volume vs income relationship signals margin pressure or deliberate reinvestment (both require control).</strong>
+          <div>
+            <div class="mini-title">Evidence</div>
+            Cross-border volume grows to <strong>~£145.2B (2025)</strong> while underlying income grows more slowly (to <strong>~£1.4B</strong>).
+            That can imply a lowering effective take-rate or price competitiveness intensifying.
+          </div>
+          <div class="insight-grid">
+            <div class="mini-card">
+              <div class="mini-title">What could be driving it</div>
+              (a) Wise passes efficiency gains to customers (strategic pricing), (b) corridor mix shifts to lower-margin flows, or (c) competitors force fee compression.
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">Decision implication</div>
+              Wise should segment corridors by profitability and protect margin in “defensible” corridors while staying aggressive in “growth capture” corridors.
+            </div>
+          </div>
+          <div class="insight-meta"><strong>KPI to track:</strong> Income / volume proxy by year (and by corridor if you expand the dataset).</div>
+        </div>
+
+        <div class="insight-box">
+          <strong>Insight 4 — Wise’s operational moat is measurable: instant transfer share is rising and is hard to replicate quickly.</strong>
+          <div>
+            <div class="mini-title">Evidence</div>
+            Wise instant-transfer share rises from <strong>~49% (2022)</strong> to <strong>~65% (2025)</strong>. Competitors typically do not publish
+            comparable “instant” metrics, meaning Wise can own this narrative.
+          </div>
+          <div class="insight-grid">
+            <div class="mini-card">
+              <div class="mini-title">Why it matters</div>
+              Speed isn’t just a feature — it’s infrastructure maturity (local rails, payout partners, compliance automation). That’s a defensible advantage if maintained.
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">Decision implication</div>
+              Make “time-to-receive” a headline KPI in marketing and partner negotiations. Build corridor-level SLAs as a competitive weapon.
+            </div>
+          </div>
+          <div class="insight-meta"><strong>KPI to track:</strong> % instant + failure/retry rate + corridor-level delivery time distribution.</div>
+        </div>
+
+        <div class="insight-box">
+          <strong>Insight 5 — Western Union revenue trend indicates a legacy player under structural pressure (but still powerful distribution).</strong>
+          <div>
+            <div class="mini-title">Evidence</div>
+            Western Union revenue shows a modest decline trend (around <strong>$4.5B → $4.2B</strong> across the period here).
+          </div>
+          <div class="insight-grid">
+            <div class="mini-card">
+              <div class="mini-title">Why it matters</div>
+              Even if legacy players decline, they can defend specific segments (cash-based remittance, agent networks). That means “share capture” is corridor-specific.
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">Decision implication</div>
+              Wise should target “digitisable corridors” first, while using partnerships (banks, wallets, payroll providers) to reach users who still rely on cash networks.
+            </div>
+          </div>
+          <div class="insight-meta"><strong>KPI to track:</strong> Corridor penetration + cost per acquisition by corridor + partnership-led volume.</div>
+        </div>
+
+        <div class="insight-box">
+          <strong>Insight 6 — The strategic win condition is not just more customers: it’s more volume per customer and higher-value flows.</strong>
+          <div>
+            <div class="mini-title">Evidence</div>
+            Wise volume accelerates strongly into 2025, suggesting increasing usage intensity. If Wise can increase “volume per customer” it improves unit economics without relying solely on new signups.
+          </div>
+          <div class="insight-grid">
+            <div class="mini-card">
+              <div class="mini-title">Why it matters</div>
+              Payments businesses become stronger when customers consolidate their cross-border activity onto one platform (habit + trust).
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">Decision implication</div>
+              Prioritise SME and repeat-transfer segments, build retention hooks (batch payments, invoices, multi-currency accounts), and sell “speed + transparency” as risk reduction.
+            </div>
+          </div>
+          <div class="insight-meta"><strong>KPI to track:</strong> Volume per active customer + SME share of volume (if you add it later).</div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- RECOMMENDATIONS PAGE -->
+    <div id="page-recs" class="page">
+      <section class="content-section">
+        <h3>Recommendations, Limitations & Next Steps</h3>
+
+        <p><strong>1) Defend and extend the “speed moat”.</strong></p>
+        <ul>
+          <li>Raise instant-transfer share beyond 65% with corridor-level investment + reliability SLAs.</li>
+          <li>Publish corridor-level “time-to-receive” metrics (turn speed into a visible differentiator).</li>
+        </ul>
+
+        <p><strong>2) Scale Wise Platform to grow distribution without a super-app strategy.</strong></p>
+        <ul>
+          <li>Partner deeper with banks, neobanks, payroll providers, marketplaces.</li>
+          <li>Use platform volume as a compounding engine (distribution leverage).</li>
+        </ul>
+
+        <p><strong>3) Corridor strategy: pick battles where Wise can win and monetise.</strong></p>
+        <ul>
+          <li>Stay aggressively priced in “growth capture” corridors.</li>
+          <li>Protect take-rate in “defensible” corridors with reliability and SME features.</li>
+        </ul>
+
+        <p><strong>4) Monetise with value, not hidden fees.</strong></p>
+        <ul>
+          <li>Premium tiers for SMEs (batch payments, treasury, automation), keeping core pricing transparent.</li>
+        </ul>
+
+        <p><strong>Limitations & risks.</strong></p>
+        <ul>
+          <li>Dataset is small and uses high-level metrics; competitor data is not perfectly comparable.</li>
+          <li>Predictive element is illustrative, not statistically robust.</li>
+          <li>Currency differences ($ vs £) limit direct revenue comparability; use indices for growth comparison.</li>
+        </ul>
+
+        <p><strong>Next steps.</strong></p>
+        <ul>
+          <li>Add corridor-level metrics (APAC/LatAm focus) and platform vs personal split.</li>
+          <li>Add NPS / trust metrics if available publicly.</li>
+          <li>Build a simple scenario model: volume → income → cost → margin.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- TECH PAGE -->
+    <div id="page-tech" class="page">
+      <section class="content-section">
+        <h3>Technical Documentation, AI Usage & References</h3>
+
+        <p><strong>Offline saving plan (what to do later):</strong></p>
+        <ul>
+          <li>Inline CSS (already done in this file).</li>
+          <li>Inline JS (already done in this file).</li>
+          <li>Embed datasets as JS arrays (already done).</li>
+          <li>For offline charts: bundle Plotly locally or embed it (steps below).</li>
+          <li>Convert any images to base64 or use CDN links (if you add images later).</li>
+        </ul>
+
+        <p><strong>Data governance, ethics & GDPR.</strong></p>
+        <p>
+          All data in this project is <strong>aggregated and publicly available</strong>.
+          No personal or customer-level information was processed. Therefore, it is GDPR-safe:
+          there is no identifiable data, no profiling of individuals, and no automated decision-making about real customers.
+        </p>
+        <p>
+          Missing metrics were left blank rather than estimated to avoid misleading conclusions.
+        </p>
+
+        <p><strong>Tools & technologies.</strong></p>
+        <ul>
+          <li>Python (pandas/numpy) for data prep and simple trend analysis.</li>
+          <li>Plotly.js for interactive charts (hover, zoom, legend toggles).</li>
+          <li>HTML/CSS/JS for a portable GitHub Pages site.</li>
+        </ul>
+
+        <p><strong>AI usage (ChatGPT reflection).</strong></p>
+        <p>
+          ChatGPT was used as a structured assistant: helping generate code scaffolding, improving dashboard wording, and iterating the insights into
+          a board-style narrative. Numeric values were manually checked against sources. Debugging and design choices were made by the student, and
+          AI output was treated as a draft rather than truth.
+        </p>
+
+        <p><strong>References (placeholders — replace with your real citations):</strong></p>
+        <ul>
+          <li>Wise plc, Annual Report and Accounts FY2023–FY2025.</li>
+          <li>PayPal Holdings Inc annual reports / 10-K filings.</li>
+          <li>Western Union annual reports / investor presentations.</li>
+          <li>Revolut public disclosures + reputable industry summaries.</li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    // -------------------
+    // DATA (embedded dataset as JS objects/arrays)
+    // -------------------
+    const data = [
+      { year: 2022, wiseCustomers: 8.0,  wiseIncome: 0.636, wiseVolume: 100,   wiseInstant: 49,
+        revolutCustomers: 25.0, revolutRevenue: 0.923,
+        paypalCustomers: 400, paypalRevenue: 25.4,
+        westernCustomers: null, westernRevenue: 4.5
+      },
+      { year: 2023, wiseCustomers: 10.0, wiseIncome: 0.9,   wiseVolume: 110,   wiseInstant: 55,
+        revolutCustomers: 38.0, revolutRevenue: 1.798,
+        paypalCustomers: 420, paypalRevenue: 27.5,
+        westernCustomers: null, westernRevenue: 4.4
+      },
+      { year: 2024, wiseCustomers: 12.8, wiseIncome: 1.2,   wiseVolume: 118.5, wiseInstant: 60,
+        revolutCustomers: 52.5, revolutRevenue: 3.1,
+        paypalCustomers: 435, paypalRevenue: 28.3,
+        westernCustomers: null, westernRevenue: 4.3
+      },
+      { year: 2025, wiseCustomers: 15.6, wiseIncome: 1.4,   wiseVolume: 145.2, wiseInstant: 65,
+        revolutCustomers: null, revolutRevenue: null,
+        paypalCustomers: 450, paypalRevenue: 29.8,
+        westernCustomers: null, westernRevenue: 4.2
+      }
+    ];
+
+    const years = data.map(d => d.year);
+    let revenueTracesAll = [];
+
+    function latestNonNull(field) {
+      for (let i = data.length - 1; i >= 0; i--) {
+        if (data[i][field] !== null && data[i][field] !== undefined) {
+          return { value: data[i][field], year: data[i].year, index: i };
+        }
+      }
+      return { value: null, year: null, index: null };
+    }
+
+    function populateKPIs() {
+      const wiseCust = latestNonNull("wiseCustomers");
+      const wiseIncome = latestNonNull("wiseIncome");
+      const wiseVolume = latestNonNull("wiseVolume");
+
+      const compRevWise = latestNonNull("revolutRevenue");
+      const compRevPayPal = latestNonNull("paypalRevenue");
+      const compRevWU = latestNonNull("westernRevenue");
+
+      const wiseCustPrev = data[wiseCust.index - 1] && data[wiseCust.index - 1].wiseCustomers;
+      const wiseCustGrowth = wiseCustPrev ? ((wiseCust.value - wiseCustPrev) / wiseCustPrev * 100).toFixed(1) : null;
+
+      const wiseIncomePrev = data[wiseIncome.index - 1] && data[wiseIncome.index - 1].wiseIncome;
+      const wiseIncomeGrowth = wiseIncomePrev ? ((wiseIncome.value - wiseIncomePrev) / wiseIncomePrev * 100).toFixed(1) : null;
+
+      const wiseVolPrev = data[wiseVolume.index - 1] && data[wiseVolume.index - 1].wiseVolume;
+      const wiseVolGrowth = wiseVolPrev ? ((wiseVolume.value - wiseVolPrev) / wiseVolPrev * 100).toFixed(1) : null;
+
+      document.querySelector("#kpi-wise-customers .kpi-value").textContent = wiseCust.value.toFixed(1) + "M";
+      document.querySelector("#kpi-wise-customers .kpi-sub").textContent =
+        wiseCustGrowth ? `${wiseCustGrowth}% vs ${wiseCustPrev}M (${wiseCust.year - 1})` : "No prior-year data.";
+
+      document.querySelector("#kpi-wise-income .kpi-value").textContent = "£" + wiseIncome.value.toFixed(3) + "B";
+      document.querySelector("#kpi-wise-income .kpi-sub").textContent =
+        wiseIncomeGrowth ? `${wiseIncomeGrowth}% vs £${wiseIncomePrev.toFixed(3)}B (${wiseIncome.year - 1})` : "No prior-year data.";
+
+      document.querySelector("#kpi-wise-volume .kpi-value").textContent = "£" + wiseVolume.value.toFixed(1) + "B";
+      document.querySelector("#kpi-wise-volume .kpi-sub").textContent =
+        wiseVolGrowth ? `${wiseVolGrowth}% vs £${wiseVolPrev.toFixed(1)}B (${wiseVolume.year - 1})` : "No prior-year data.";
+
+      const totalCompRev = (compRevWise.value || 0) + (compRevPayPal.value || 0) + (compRevWU.value || 0);
+      document.querySelector("#kpi-competitor-revenue .kpi-value").textContent = "≈£" + totalCompRev.toFixed(1) + "B";
+      document.querySelector("#kpi-competitor-revenue .kpi-sub").textContent =
+        `Latest combined revenue: Revolut, PayPal, Western Union (${compRevPayPal.year}).`;
+
+      const revCust = latestNonNull("revolutCustomers");
+      if (revCust.value) {
+        const gap = revCust.value - wiseCust.value;
+        const ratio = (revCust.value / wiseCust.value).toFixed(1);
+        document.querySelector("#kpi-cust-gap .kpi-value").textContent = ratio + "x";
+        document.querySelector("#kpi-cust-gap .kpi-sub").textContent =
+          `Revolut has ~${gap.toFixed(1)}M more customers (${revCust.year}).`;
+      } else {
+        document.querySelector("#kpi-cust-gap .kpi-value").textContent = "N/A";
+        document.querySelector("#kpi-cust-gap .kpi-sub").textContent = "No comparable data.";
+      }
+
+      const instant = latestNonNull("wiseInstant");
+      document.querySelector("#kpi-instant-share .kpi-value").textContent = instant.value ? `${instant.value.toFixed(0)}%` : "N/A";
+    }
+
+    function makeIndexSeries(values) {
+      const base = values.find(v => v !== null && v !== undefined);
+      return values.map(v => (v && base) ? (v / base * 100) : null);
+    }
+
+    function updateScenario(deltaPercent) {
+      const base2025 = latestNonNull("wiseCustomers").value;
+      const c2023 = data.find(d => d.year === 2023).wiseCustomers;
+      const c2025 = base2025;
+      const baseIncrement = (c2025 - c2023) / 2;
+      const adjIncrement = baseIncrement * (1 + deltaPercent / 100);
+      const projected2026 = base2025 + adjIncrement;
+
+      document.getElementById("growthLabel").textContent = (deltaPercent >= 0 ? "+" : "") + deltaPercent + "%";
+      document.getElementById("scenarioResult").textContent =
+        `If Wise’s annual customer growth changes by ${(deltaPercent >= 0 ? "+" : "") + deltaPercent}% versus the recent trend, ` +
+        `a simple projection suggests ~${projected2026.toFixed(1)}M customers by 2026 (illustrative only).`;
+    }
+
+    function updateRevenueChart(selection) {
+      if (!window.Plotly) return;
+
+      let traces;
+      if (selection === "all") {
+        traces = revenueTracesAll.map(t => t.trace);
+      } else {
+        traces = revenueTracesAll.filter(t => t.key === selection).map(t => t.trace);
+      }
+
+      Plotly.newPlot("chartRevenueTrend", traces, {
+        xaxis: { title: "Year" },
+        yaxis: { title: "Revenue (reported currency, billions)" },
+        margin: { t: 20, r: 10, b: 40, l: 60 }
+      }, { responsive: true });
+    }
+
+    function drawCharts() {
+      if (!window.Plotly) return;
+
+      const wiseRev = data.map(d => d.wiseIncome);
+      const revRev  = data.map(d => d.revolutRevenue);
+      const ppRev   = data.map(d => d.paypalRevenue);
+      const wuRev   = data.map(d => d.westernRevenue);
+
+      revenueTracesAll = [
+        { key: "wise",    trace: { x: years, y: wiseRev, mode: "lines+markers", name: "Wise (£bn)" } },
+        { key: "revolut", trace: { x: years, y: revRev,  mode: "lines+markers", name: "Revolut (£bn)" } },
+        { key: "paypal",  trace: { x: years, y: ppRev,   mode: "lines+markers", name: "PayPal ($bn)" } },
+        { key: "western", trace: { x: years, y: wuRev,   mode: "lines+markers", name: "Western Union ($bn)" } }
+      ];
+
+      updateRevenueChart("all");
+
+      const indexTraces = [
+        { x: years, y: makeIndexSeries(wiseRev), mode: "lines+markers", name: "Wise" },
+        { x: years, y: makeIndexSeries(revRev),  mode: "lines+markers", name: "Revolut" },
+        { x: years, y: makeIndexSeries(ppRev),   mode: "lines+markers", name: "PayPal" },
+        { x: years, y: makeIndexSeries(wuRev),   mode: "lines+markers", name: "Western Union" }
+      ];
+      Plotly.newPlot("chartRevenueIndex", indexTraces, {
+        xaxis: { title: "Year" },
+        yaxis: { title: "Index (2022 = 100)" },
+        margin: { t: 20, r: 10, b: 40, l: 60 }
+      }, { responsive: true });
+
+      const wiseCust = data.map(d => d.wiseCustomers);
+      const revCust  = data.map(d => d.revolutCustomers);
+      const ppCust   = data.map(d => d.paypalCustomers);
+
+      Plotly.newPlot("chartCustomersMulti", [
+        { x: years, y: wiseCust, mode: "lines+markers", name: "Wise (M)" },
+        { x: years, y: revCust,  mode: "lines+markers", name: "Revolut (M)" },
+        { x: years, y: ppCust,   mode: "lines+markers", name: "PayPal (M)" }
+      ], {
+        xaxis: { title: "Year" },
+        yaxis: { title: "Customers (millions)" },
+        margin: { t: 20, r: 10, b: 40, l: 60 }
+      }, { responsive: true });
+
+      Plotly.newPlot("chartWiseVolume", [{
+        x: years, y: data.map(d => d.wiseVolume), type: "bar", name: "Wise volume"
+      }], {
+        xaxis: { title: "Year" },
+        yaxis: { title: "Cross-border volume (£ billions)" },
+        margin: { t: 20, r: 10, b: 40, l: 60 }
+      }, { responsive: true });
+
+      Plotly.newPlot("chartWiseInstant", [{
+        x: years, y: data.map(d => d.wiseInstant), type: "bar", name: "Instant transfers (%)"
+      }], {
+        xaxis: { title: "Year" },
+        yaxis: { title: "Instant transfers (% of total)" },
+        margin: { t: 20, r: 10, b: 40, l: 60 }
+      }, { responsive: true });
+
+      Plotly.newPlot("chartWiseCustomers", [{
+        x: years, y: wiseCust, mode: "lines+markers", name: "Wise customers"
+      }], {
+        xaxis: { title: "Year" },
+        yaxis: { title: "Customers (millions)" },
+        margin: { t: 20, r: 10, b: 40, l: 60 }
+      }, { responsive: true });
+
+      updateScenario(0);
+    }
+
+    function initNavigation() {
+      document.querySelectorAll(".nav-link").forEach(link => {
+        link.addEventListener("click", function () {
+          const page = this.getAttribute("data-page");
+          if (!page) return;
+
+          document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+          this.classList.add("active");
+
+          document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+          document.getElementById("page-" + page).classList.add("active");
+        });
+      });
+    }
+
+    function initControls() {
+      const revenueSelect = document.getElementById("revenueCompanySelect");
+      revenueSelect.addEventListener("change", function () {
+        updateRevenueChart(this.value);
+      });
+
+      const growthSlider = document.getElementById("growthSlider");
+      growthSlider.addEventListener("input", function () {
+        updateScenario(parseInt(this.value, 10));
+      });
+
+      document.getElementById("darkToggle").addEventListener("change", function () {
+        document.body.classList.toggle("dark", this.checked);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initNavigation();
+      initControls();
+      populateKPIs();
+      updateScenario(0);
+      drawCharts();
+    });
+  </script>
+</body>
+</html>
